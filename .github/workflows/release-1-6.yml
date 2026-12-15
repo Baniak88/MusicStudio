@@ -1,0 +1,20 @@
+name: Publish MusicStudio 1.6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1-6.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'b51f10a0ca9661b8e8dc4e23c8a932203bd20acd48f6441ac347102f213da9ec  dist/MusicStudio.apk' | sha256sum -c -
+          gh release create v1.6 dist/MusicStudio.apk --target "$GITHUB_SHA" --title 'MusicStudio 1.6 • Android' --notes-file RELEASE.md
